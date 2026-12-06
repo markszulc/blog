@@ -58,6 +58,25 @@ function splitImplicitSectionsByMetadata(main) {
 }
 
 /**
+ * Treats a paragraph that is just "---" as a section break. Google Docs has
+ * no way to add a horizontal line through its API, and EDS only starts a new
+ * section at a real <hr>, so this lets "---" on its own line do the same job.
+ * @param {Element} main The container element
+ */
+function splitSectionsAtDashes(main) {
+  [...main.querySelectorAll(':scope > div > p')]
+    .filter((p) => /^-{3,}$/.test(p.textContent.trim()))
+    .forEach((p) => {
+      const wrapper = p.parentElement;
+      const next = document.createElement('div');
+      while (p.nextSibling) next.append(p.nextSibling);
+      p.remove();
+      wrapper.after(next);
+      if (!wrapper.children.length && !wrapper.textContent.trim()) wrapper.remove();
+    });
+}
+
+/**
  * Builds the Direction D split-bento hero from a leading H1 + picture.
  * Text cell  = H1 + following <p>/<ul> siblings (lead paragraph, button link)
  * Media cell = the picture (or its wrapping <p>)
@@ -267,6 +286,7 @@ async function loadFonts() {
  */
 function buildAutoBlocks(main) {
   try {
+    splitSectionsAtDashes(main);
     splitImplicitSectionsByMetadata(main);
     buildHeroBlock(main);
     // Drop top-level wrappers left empty by the auto-blocking above (e.g. the

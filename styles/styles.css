@@ -494,3 +494,154 @@ main .section.reading .default-content-wrapper {
 }
 
 main .section.feature > div { max-width: 920px; }
+
+/* ------------------------------------------------------------------
+ * Article template — opt in with Metadata › Template: article.
+ * A 720px reading column for prose, with images, embeds and blocks
+ * allowed to step out a little wider (960px) so they still feel big.
+ * ------------------------------------------------------------------ */
+body.article main .section .default-content-wrapper {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+body.article main .section .default-content-wrapper > h2 {
+  font-size: var(--heading-font-size-l);
+  margin-top: 1.6em;
+}
+
+body.article main .section .default-content-wrapper > h3 {
+  font-size: var(--heading-font-size-s);
+  margin-top: 1.6em;
+}
+
+body.article main .embed-wrapper > .embed {
+  max-width: 960px;
+  margin: 32px auto 12px;
+}
+
+body.article main .embed iframe {
+  border-radius: var(--radius-card);
+}
+
+body.article main .default-content-wrapper :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-warm);
+  font-size: 0.85em;
+}
+
+/* figures (built by decorateFigures in scripts.js) */
+main figure.article-figure {
+  margin: 36px 0;
+}
+
+main figure.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+main figure.article-figure.portrait {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+main figure.article-figure figcaption {
+  margin-top: 10px;
+  font-size: var(--body-font-size-xs);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* side-by-side runs: equal heights, widths follow each image's shape,
+ * stepping out of the 720px column to 960px */
+main figure.figure-group {
+  display: flex;
+  gap: 16px;
+  width: min(960px, calc(100vw - 4rem));
+  margin: 36px 0;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+main figure.figure-group figure.article-figure {
+  flex: var(--ar, 1) 1 0;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+/* on phones the group stays side by side (stacking two tall portraits
+ * makes a very long scroll) but drops back inside the page margins */
+@media (width <= 700px) {
+  main figure.figure-group {
+    gap: 8px;
+    width: auto;
+    left: auto;
+    transform: none;
+  }
+}
+
+/* lead-in lists (marked by decorateLeadLists in scripts.js) */
+body.article main ul.lead-list,
+body.article main ol.lead-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.6em;
+  counter-reset: lead;
+}
+
+body.article main .lead-list > li {
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-warm);
+}
+
+
+body.article main .lead-list .lead-body > strong:first-child {
+  color: var(--ink);
+}
+
+body.article main ol.lead-list > li {
+  counter-increment: lead;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+}
+
+body.article main .lead-list > li:last-child {
+  border-bottom: 1px solid var(--border-warm);
+}
+
+body.article main ol.lead-list > li::before {
+  content: counter(lead, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: var(--body-font-size-s);
+  font-weight: 600;
+  color: var(--accent);
+  padding-top: 3px;
+}
+
+body.article main ol.lead-list .lead-body > strong:first-child {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--heading-font-size-xs);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+/* warm card used as a closing note (Section Metadata › Style: warm) */
+body.article main .section.warm .default-content-wrapper {
+  max-width: none;
+}
+
+body.article main .section.warm {
+  max-width: 784px;
+  padding: 32px;
+}
+
+body.article main .section.warm p:last-child { margin-bottom: 0; }

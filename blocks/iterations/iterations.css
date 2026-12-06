@@ -1,0 +1,90 @@
+/* Iterations — numbered attempt cards; the last one is highlighted as the
+ * keeper. Three across on wide screens, stacked on narrow ones. */
+
+.iterations {
+  max-width: 960px;
+  margin: 8px auto 40px;
+}
+
+.iterations .iterations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.iterations .iterations-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+}
+
+.iterations .iterations-num {
+  font-family: var(--font-mono);
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.iterations .iterations-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--heading-font-size-s);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.iterations .iterations-detail {
+  margin: 0;
+  flex: 1;
+  font-size: var(--body-font-size-s);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.iterations .iterations-verdict {
+  align-self: flex-start;
+  margin: 4px 0 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--card-tint);
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* the keeper */
+.iterations .iterations-item.is-pick {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.iterations .is-pick .iterations-num { color: var(--ink); }
+.iterations .is-pick .iterations-detail { color: var(--ink-2); }
+
+.iterations .is-pick .iterations-verdict {
+  background: var(--accent);
+  color: var(--on-color);
+}
+
+.iterations .iterations-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}

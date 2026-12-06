@@ -152,6 +152,104 @@ function decorateEyebrows(main) {
 }
 
 /**
+ * Turns an image paragraph into a <figure>, and the *italic* line straight
+ * after it (if any) into its <figcaption>. Authors just drop an image into
+ * the doc and italicise a line under it — no block table needed.
+ *
+ * Two or more figures in a row become a side-by-side group. Each figure's
+ * flex-grow is set to its aspect ratio, so mixed portrait and landscape
+ * shots line up at the same height.
+ *
+ * Uses <figure> rather than <div> wrappers on purpose: decorateBlocks()
+ * treats any <div> under a section as a block and would try to load
+ * /blocks/<name>/ for it. Images already inside a block are left alone.
+ *
+ * Runs after buildAutoBlocks, so the hero has already claimed its picture.
+ * @param {Element} main The container element
+ */
+function decorateFigures(main) {
+  const isCaption = (el) => el
+    && el.tagName === 'P'
+    && el.children.length === 1
+    && el.firstElementChild.tagName === 'EM'
+    && el.textContent.trim() === el.firstElementChild.textContent.trim()
+    && !el.querySelector('a, picture');
+
+  main.querySelectorAll('p > picture').forEach((picture) => {
+    const p = picture.parentElement;
+    // skip images inside a block (hero, columns…); sections and the default
+    // content wrapper are fine
+    if (p.closest('div[class]:not(.section):not(.default-content-wrapper)')) return;
+    if (p.children.length !== 1 || p.textContent.trim()) return;
+
+    const figure = document.createElement('figure');
+    figure.className = 'article-figure';
+    const img = picture.querySelector('img');
+    const w = Number(img?.getAttribute('width'));
+    const h = Number(img?.getAttribute('height'));
+    if (w && h) {
+      figure.style.setProperty('--ar', (w / h).toFixed(3));
+      if (h > w) figure.classList.add('portrait');
+    }
+    figure.append(picture);
+
+    const next = p.nextElementSibling;
+    if (isCaption(next)) {
+      const caption = document.createElement('figcaption');
+      caption.textContent = next.textContent.trim();
+      figure.append(caption);
+      next.remove();
+    }
+    p.replaceWith(figure);
+  });
+
+  // group runs of adjacent figures
+  main.querySelectorAll('figure.article-figure').forEach((figure) => {
+    if (figure.parentElement.classList.contains('figure-group')) return;
+    const run = [figure];
+    let n = figure.nextElementSibling;
+    while (n && n.matches('figure.article-figure')) {
+      run.push(n);
+      n = n.nextElementSibling;
+    }
+    if (run.length < 2) return;
+    const group = document.createElement('figure');
+    group.className = `figure-group figure-group-${run.length}`;
+    figure.before(group);
+    group.append(...run);
+  });
+}
+
+/**
+ * Marks lists where every item opens with a bold lead-in ("**Start from a
+ * question.** Then the detail…") so the article template can set them as
+ * scannable rows — numbered for <ol>, ruled for <ul>.
+ * @param {Element} main The container element
+ */
+function decorateLeadLists(main) {
+  main.querySelectorAll('ol, ul').forEach((list) => {
+    if (list.closest('div[class]:not(.section):not(.default-content-wrapper)')) return;
+    const items = [...list.children];
+    if (items.length < 2) return;
+    const allLed = items.every((li) => {
+      const first = [...li.childNodes]
+        .find((node) => node.nodeType !== 3 || node.textContent.trim());
+      return first && first.nodeType === 1 && first.tagName === 'STRONG';
+    });
+    if (!allLed) return;
+    list.classList.add('lead-list');
+    // one wrapper per item so the number and the text sit in two clean
+    // columns (bare text nodes can't be placed in a grid column)
+    items.forEach((li) => {
+      const body = document.createElement('span');
+      body.className = 'lead-body';
+      body.append(...li.childNodes);
+      li.append(body);
+    });
+  });
+}
+
+/**
  * load fonts.css and set a session storage flag
  */
 async function loadFonts() {
@@ -195,6 +293,8 @@ export function decorateMain(main) {
   decorateButtons(main);
   decorateIcons(main);
   buildAutoBlocks(main);
+  decorateFigures(main);
+  decorateLeadLists(main);
   decorateSections(main);
   decorateSectionHeadingLinks(main);
   decorateEyebrows(main);

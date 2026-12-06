@@ -1,0 +1,49 @@
+/* Lyrics — a pull-out verse. Display type, a spot-colour rule on the
+ * left, and a mono label. Sits inside the 720px reading column. */
+
+.lyrics {
+  --lyrics-spot: #e4572e;
+
+  max-width: 720px;
+  margin: 8px auto 40px;
+}
+
+[data-theme="dark"] .lyrics {
+  --lyrics-spot: #ff7a52;
+}
+
+.lyrics .lyrics-body {
+  margin: 0;
+  padding: 28px 32px 28px 28px;
+  border-left: 6px solid var(--lyrics-spot);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--surface-warm);
+  font-style: normal;
+  text-indent: 0;
+}
+
+.lyrics .lyrics-label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lyrics-spot);
+  margin: 0 0 12px;
+}
+
+.lyrics .lyrics-lines {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+@media (width <= 600px) {
+  .lyrics .lyrics-body { padding: 22px 20px; }
+  .lyrics .lyrics-lines { font-size: 20px; }
+}
